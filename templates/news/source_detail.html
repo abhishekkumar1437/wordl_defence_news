@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block breadcrumb %}
+<nav class="bg-gray-100 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ol class="flex items-center space-x-2 text-sm">
+            <li><a href="{% url 'homepage' %}" class="text-blue-600 hover:underline">Home</a></li>
+            <li><span class="text-gray-500">/</span></li>
+            <li class="text-gray-700">{{ source.name }}</li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4">{{ source.name }}</h1>
+    {% if source.website_url %}
+    <a href="{{ source.website_url }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">Visit source website →</a>
+    {% endif %}
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for article in articles %}
+    <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+        {% if article.image_url %}
+        <img src="{{ article.image_url }}" alt="{{ article.title }}" class="w-full h-48 object-cover">
+        {% endif %}
+        <div class="p-6">
+            <div class="flex items-center text-sm text-gray-500 mb-2">
+                {% if article.category %}
+                <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline">{{ article.category.name }}</a>
+                <span class="mx-2">•</span>
+                {% endif %}
+                <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"M d, Y" }}</time>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">
+                <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600">{{ article.title }}</a>
+            </h3>
+            {% if article.summary %}
+            <p class="text-gray-600 line-clamp-3">{{ article.summary|truncatewords:30 }}</p>
+            {% endif %}
+            <a href="{{ article.get_absolute_url }}" class="mt-4 inline-block text-blue-600 hover:underline">Read more →</a>
+        </div>
+    </article>
+    {% empty %}
+    <p class="col-span-3 text-center text-gray-500">No articles found from this source.</p>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if articles.has_other_pages %}
+<nav class="mt-8 flex justify-center">
+    <div class="flex space-x-2">
+        {% if articles.has_previous %}
+        <a href="?page={{ articles.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg">Previous</a>
+        {% endif %}
+        <span class="px-4 py-2 bg-white rounded-lg shadow-md">Page {{ articles.number }} of {{ articles.paginator.num_pages }}</span>
+        {% if articles.has_next %}
+        <a href="?page={{ articles.next_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg">Next</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,20 @@
+<svg width="50" height="50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <defs>
+    <linearGradient id="shieldGradIcon" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Shield Icon -->
+  <path d="M 10 6 L 10 18 Q 10 26 18 30 L 30 35 Q 35 37 40 35 L 52 30 Q 60 26 60 18 L 60 6 Q 60 2 56 2 L 14 2 Q 10 2 10 6 Z" 
+        fill="url(#shieldGradIcon)" 
+        stroke="#1e3a8a" 
+        stroke-width="2"/>
+  
+  <!-- Globe inside shield -->
+  <circle cx="35" cy="20" r="10" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M 25 20 Q 35 16 45 20 Q 35 24 25 20" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  <path d="M 35 10 Q 32 20 35 30 Q 38 20 35 10" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+</svg>
+

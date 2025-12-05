@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" itemscope itemtype="https://schema.org/WebSite">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- Primary Meta Tags -->
+    <title>{% block page_title %}{% if page_title %}{{ page_title }}{% else %}World Defence News - Latest Military & Defense Updates{% endif %}{% endblock %}</title>
+    <meta name="title" content="{% block meta_title %}{% if page_title %}{{ page_title }}{% else %}World Defence News - Latest Military & Defense Updates{% endif %}{% endblock %}">
+    <meta name="description" content="{% block meta_description %}{% if meta_description %}{{ meta_description }}{% else %}Comprehensive coverage of global defence, military operations, strategic developments, and geopolitical security. Latest world defence news, military updates, and intelligence from trusted sources worldwide.{% endif %}{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}defence news, military news, defense updates, world defence, military technology, defense industry, military operations, geopolitical news, security intelligence, armed forces, defense policy, military equipment, defense contracts, naval news, air force news, army news, cyber defense, space defense{% endblock %}">
+    <meta name="author" content="World Defence News">
+    <meta name="robots" content="{% block meta_robots %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endblock %}">
+    <meta name="language" content="English">
+    <meta name="revisit-after" content="1 days">
+    <meta name="theme-color" content="#1e40af">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:title" content="{% block og_title %}{% if page_title %}{{ page_title }}{% else %}World Defence News - Latest Military & Defense Updates{% endif %}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{% if meta_description %}{{ meta_description }}{% else %}Comprehensive coverage of global defence, military operations, strategic developments, and geopolitical security.{% endif %}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% if meta_image %}{{ meta_image }}{% else %}{{ request.scheme }}://{{ request.get_host }}/static/logo.svg{% endif %}{% endblock %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{% block og_image_alt %}World Defence News{% endblock %}">
+    <meta property="og:site_name" content="World Defence News">
+    <meta property="og:locale" content="en_US">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ request.build_absolute_uri }}">
+    <meta name="twitter:title" content="{% block twitter_title %}{% if page_title %}{{ page_title }}{% else %}World Defence News - Latest Military & Defense Updates{% endif %}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{% if meta_description %}{{ meta_description }}{% else %}Comprehensive coverage of global defence, military operations, strategic developments, and geopolitical security.{% endif %}{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{% if meta_image %}{{ meta_image }}{% else %}{{ request.scheme }}://{{ request.get_host }}/static/logo.svg{% endif %}{% endblock %}">
+    <meta name="twitter:image:alt" content="{% block twitter_image_alt %}World Defence News{% endblock %}">
+    <meta name="twitter:site" content="@WorldDefenceNews">
+    <meta name="twitter:creator" content="@WorldDefenceNews">
+    
+    <!-- Additional SEO Meta Tags -->
+    <meta name="geo.region" content="US">
+    <meta name="geo.placename" content="Global">
+    <meta name="coverage" content="Worldwide">
+    <meta name="distribution" content="Global">
+    <meta name="rating" content="General">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/static/logo-icon.svg">
+    <link rel="apple-touch-icon" href="/static/logo-icon.svg">
+    
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js for dropdown menus -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- JSON-LD Schema -->
+    {% block json_ld %}{% endblock %}
+    
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center flex-shrink-0">
+                    <a href="{% url 'homepage' %}" class="flex items-center space-x-2 hover:opacity-80 transition-opacity group">
+                        <img src="/static/logo-icon.svg" alt="WDN Logo" class="h-10 w-10 flex-shrink-0" onerror="this.onerror=null; this.style.display='none';">
+                        <div class="flex flex-col">
+                            <span class="text-xl font-bold text-blue-600 leading-tight group-hover:text-blue-700">World Defence News</span>
+                            <span class="text-xs text-gray-500 hidden md:block">Global Military Intelligence</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="hidden xl:flex items-center space-x-1 flex-1 overflow-x-auto min-w-0 ml-4">
+                    <a href="{% url 'homepage' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 whitespace-nowrap flex-shrink-0 {% if request.resolver_match.url_name == 'homepage' %}bg-blue-50 text-blue-600{% endif %}">Home</a>
+                    
+                    <!-- Main Categories -->
+                    {% if categories %}
+                        {% for category in categories|slice:":6" %}
+                        <a href="{{ category.get_absolute_url }}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 whitespace-nowrap flex-shrink-0 {% if request.resolver_match.url_name == 'category_detail' and request.resolver_match.kwargs.slug == category.slug %}bg-blue-50 text-blue-600{% endif %}">
+                            {{ category.name }}
+                        </a>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- More Categories Dropdown -->
+                    {% if categories|length > 6 %}
+                    <div class="relative group flex-shrink-0" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                        <button class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 flex items-center whitespace-nowrap">
+                            More
+                            <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div x-show="open" x-cloak class="absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-2 z-50 border border-gray-200">
+                            {% for category in categories|slice:"6:" %}
+                            <a href="{{ category.get_absolute_url }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                <div class="flex justify-between items-center">
+                                    <span>{{ category.name }}</span>
+                                    <span class="text-xs text-gray-500">({{ category.article_count }})</span>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <a href="{% url 'search' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 whitespace-nowrap flex-shrink-0 flex items-center gap-1 {% if request.resolver_match.url_name == 'search' %}bg-blue-50 text-blue-600{% endif %}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <span>Search</span>
+                    </a>
+                </div>
+                
+                <!-- Large screens (lg-xl): Show fewer categories -->
+                <div class="hidden lg:flex xl:hidden items-center space-x-1">
+                    <a href="{% url 'homepage' %}" class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100">Home</a>
+                    {% if categories %}
+                        {% for category in categories|slice:":4" %}
+                        <a href="{{ category.get_absolute_url }}" class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100 whitespace-nowrap">
+                            {{ category.name }}
+                        </a>
+                        {% endfor %}
+                    {% endif %}
+                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                        <button class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100 flex items-center">
+                            More
+                            <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div x-show="open" x-cloak class="absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-2 z-50 border border-gray-200">
+                            {% for category in categories|slice:"4:" %}
+                            <a href="{{ category.get_absolute_url }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                <div class="flex justify-between items-center">
+                                    <span>{{ category.name }}</span>
+                                    <span class="text-xs text-gray-500">({{ category.article_count }})</span>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <a href="{% url 'search' %}" class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <span>Search</span>
+                    </a>
+                </div>
+                
+                <!-- Tablet/Mobile: Simplified menu -->
+                <div class="hidden md:flex lg:hidden items-center space-x-1">
+                    <a href="{% url 'homepage' %}" class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100">Home</a>
+                    <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                        <button class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100 flex items-center">
+                            Categories
+                            <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        <div x-show="open" x-cloak class="absolute left-0 mt-2 w-64 bg-white rounded-md shadow-lg py-2 z-50 border border-gray-200">
+                            {% for category in categories %}
+                            <a href="{{ category.get_absolute_url }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                                <div class="flex justify-between items-center">
+                                    <span>{{ category.name }}</span>
+                                    <span class="text-xs text-gray-500">({{ category.article_count }})</span>
+                                </div>
+                            </a>
+                            {% empty %}
+                            <div class="px-4 py-2 text-sm text-gray-500">No categories available</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <a href="{% url 'search' %}" class="px-2 py-2 rounded-md text-sm font-medium hover:bg-gray-100 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <span>Search</span>
+                    </a>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-gray-900">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="{% url 'homepage' %}" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100">Home</a>
+                <div class="px-3 py-2 text-base font-medium text-gray-700 border-b border-gray-200">Categories</div>
+                {% for category in categories %}
+                <a href="{{ category.get_absolute_url }}" class="block px-6 py-2 rounded-md text-sm font-medium hover:bg-gray-100 text-gray-600">
+                    {{ category.name }} <span class="text-xs text-gray-400">({{ category.article_count }})</span>
+                </a>
+                {% empty %}
+                <div class="px-6 py-2 text-sm text-gray-500">No categories available</div>
+                {% endfor %}
+                <a href="{% url 'search' %}" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 mt-2 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <span>Search</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Breadcrumb -->
+    {% block breadcrumb %}{% endblock %}
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <img src="/static/logo-icon.svg" alt="WDN Logo" class="h-8 w-8 flex-shrink-0" onerror="this.onerror=null; this.style.display='none';">
+                        <h3 class="text-lg font-semibold">World Defence News</h3>
+                    </div>
+                    <p class="text-gray-400">Comprehensive coverage of global defence, military operations, strategic developments, and geopolitical security. Delivering timely, accurate intelligence on armed forces, defense technology, and international security affairs from trusted sources worldwide.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="{% url 'homepage' %}" class="hover:text-white">Home</a></li>
+                        <li><a href="{% url 'search' %}" class="hover:text-white flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <span>Search</span>
+                        </a></li>
+                        <li><a href="/sitemap.xml" class="hover:text-white">Sitemap</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Categories</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        {% for category in categories|slice:":5" %}
+                        <li><a href="{{ category.get_absolute_url }}" class="hover:text-white">{{ category.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-8 border-t border-gray-700 text-center text-gray-400">
+                <p>&copy; {% now "Y" %} World Defence News. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Mobile menu script -->
+    <script>
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
+

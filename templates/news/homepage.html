@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+[
+{
+  "@context": "https://schema.org",
+  "@type": "NewsMediaOrganization",
+  "name": "World Defence News",
+  "alternateName": "WDN",
+  "url": "{{ request.scheme }}://{{ request.get_host }}",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "{{ request.scheme }}://{{ request.get_host }}/static/logo.svg",
+    "width": 200,
+    "height": 60
+  },
+  "description": "Comprehensive coverage of global defence, military operations, strategic developments, and geopolitical security. Delivering timely, accurate intelligence on armed forces, defense technology, and international security affairs from trusted sources worldwide.",
+  "sameAs": [
+    "https://twitter.com/WorldDefenceNews",
+    "https://www.facebook.com/WorldDefenceNews"
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "Customer Service",
+    "availableLanguage": "English"
+  }
+},
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "World Defence News",
+  "url": "{{ request.scheme }}://{{ request.get_host }}",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "{{ request.scheme }}://{{ request.get_host }}{% url 'search' %}?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "World Defence News",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/static/logo.svg"
+    }
+  }
+}
+{% if featured_articles %},
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {% for article in featured_articles %}
+    {
+      "@type": "ListItem",
+      "position": {{ forloop.counter }},
+      "item": {
+        "@type": "NewsArticle",
+        "headline": "{{ article.title|escapejs }}",
+        "url": "{{ request.scheme }}://{{ request.get_host }}{{ article.get_absolute_url }}",
+        "image": "{{ article.image_url|default:'' }}",
+        "datePublished": "{{ article.published_at|date:'c' }}"
+      }
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+{% endif %}
+]
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Featured Articles -->
+{% if featured_articles %}
+<div class="mb-12">
+    <h2 class="text-3xl font-bold mb-6">Featured News</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for article in featured_articles %}
+        <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+            {% if article.image_url %}
+            <img src="{{ article.image_url }}" 
+                 alt="{{ article.title }}" 
+                 class="w-full h-48 object-cover"
+                 loading="lazy"
+                 width="400"
+                 height="250">
+            {% endif %}
+            <div class="p-6">
+                <div class="flex items-center text-sm text-gray-500 mb-2">
+                    <span>{{ article.source.name }}</span>
+                    <span class="mx-2">•</span>
+                    <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"M d, Y" }}</time>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">
+                    <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600">{{ article.title }}</a>
+                </h3>
+                {% if article.summary %}
+                <p class="text-gray-600 line-clamp-3">{{ article.summary|truncatewords:30 }}</p>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Latest Articles -->
+<div class="mb-12">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold">Latest News</h2>
+        {% if total_articles > 12 %}
+        <a href="{% url 'search' %}" class="text-blue-600 hover:text-blue-800 font-medium flex items-center">
+            More News
+            <svg class="ml-1 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+        </a>
+        {% endif %}
+    </div>
+    {% if articles %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for article in articles %}
+        <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+            {% if article.image_url %}
+            <img src="{{ article.image_url }}" 
+                 alt="{{ article.title }}" 
+                 class="w-full h-48 object-cover"
+                 loading="lazy"
+                 width="400"
+                 height="250">
+            {% endif %}
+            <div class="p-6">
+                <div class="flex items-center text-sm text-gray-500 mb-2">
+                    <span>{{ article.source.name }}</span>
+                    {% if article.category %}
+                    <span class="mx-2">•</span>
+                    <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline">{{ article.category.name }}</a>
+                    {% endif %}
+                    <span class="mx-2">•</span>
+                    <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"M d, Y" }}</time>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">
+                    <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600">{{ article.title }}</a>
+                </h3>
+                {% if article.summary %}
+                <p class="text-gray-600 line-clamp-3">{{ article.summary|truncatewords:30 }}</p>
+                {% endif %}
+                <a href="{{ article.get_absolute_url }}" class="mt-4 inline-block text-blue-600 hover:underline">Read more →</a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% if total_articles > 12 %}
+    <div class="mt-8 text-center">
+        <a href="{% url 'search' %}" class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+            View All {{ total_articles }} Articles →
+        </a>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-8 text-center">
+        <h3 class="text-xl font-semibold text-blue-900 mb-4">No Articles Yet</h3>
+        <p class="text-blue-700 mb-6">Start by scraping articles from your news sources!</p>
+        <div class="space-y-3">
+            <a href="/admin/news/newssource/" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                Go to Admin Panel to Scrape Articles
+            </a>
+            <p class="text-sm text-blue-600 mt-4">
+                Or use Django shell: <code class="bg-blue-100 px-2 py-1 rounded">python manage.py shell</code>
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Categories -->
+{% if homepage_categories %}
+<div class="mb-12">
+    <h2 class="text-3xl font-bold mb-6">Browse by Category</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {% for category in homepage_categories %}
+        <a href="{{ category.get_absolute_url }}" class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+            <h3 class="font-semibold text-lg mb-2">{{ category.name }}</h3>
+            <p class="text-sm text-gray-500">{{ category.article_count }} articles</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% elif categories %}
+<div class="mb-12">
+    <h2 class="text-3xl font-bold mb-6">Browse by Category</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {% for category in categories|slice:":10" %}
+        <a href="{{ category.get_absolute_url }}" class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition-shadow">
+            <h3 class="font-semibold text-lg mb-2">{{ category.name }}</h3>
+            <p class="text-sm text-gray-500">{{ category.article_count }} articles</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

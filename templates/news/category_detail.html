@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+[
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "{{ category.name }} - World Defence News",
+  "description": "{{ category.description|default:'Latest '|add:category.name|add:' news and updates from World Defence News.'|escapejs }}",
+  "url": "{{ request.build_absolute_uri }}",
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": "{{ articles.paginator.count|default:0 }}",
+    "itemListElement": [
+      {% for article in articles|slice:":10" %}
+      {
+        "@type": "ListItem",
+        "position": {{ forloop.counter }},
+        "item": {
+          "@type": "NewsArticle",
+          "headline": "{{ article.title|escapejs }}",
+          "url": "{{ request.scheme }}://{{ request.get_host }}{{ article.get_absolute_url }}",
+          "datePublished": "{{ article.published_at|date:'c' }}"
+        }
+      }{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ]
+  }
+},
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'homepage' %}"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "{{ category.name|escapejs }}",
+      "item": "{{ request.build_absolute_uri }}"
+    }
+  ]
+}
+]
+</script>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="bg-gray-100 py-3" aria-label="Breadcrumb">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ol class="flex items-center space-x-2 text-sm" itemscope itemtype="https://schema.org/BreadcrumbList">
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <a href="{% url 'homepage' %}" class="text-blue-600 hover:underline" itemprop="item">
+                    <span itemprop="name">Home</span>
+                </a>
+                <meta itemprop="position" content="1" />
+            </li>
+            <li><span class="text-gray-500">/</span></li>
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" class="text-gray-700">
+                <span itemprop="name">{{ category.name }}</span>
+                <meta itemprop="position" content="2" />
+            </li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-bold mb-4">{{ category.name }}</h1>
+    {% if category.description %}
+    <p class="text-xl text-gray-600">{{ category.description }}</p>
+    {% endif %}
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for article in articles %}
+    <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+        {% if article.image_url %}
+        <img src="{{ article.image_url }}" 
+             alt="{{ article.title }}" 
+             class="w-full h-48 object-cover"
+             loading="lazy"
+             width="400"
+             height="250">
+        {% endif %}
+        <div class="p-6">
+            <div class="flex items-center text-sm text-gray-500 mb-2">
+                <span>{{ article.source.name }}</span>
+                <span class="mx-2">•</span>
+                <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"M d, Y" }}</time>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">
+                <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600">{{ article.title }}</a>
+            </h3>
+            {% if article.summary %}
+            <p class="text-gray-600 line-clamp-3">{{ article.summary|truncatewords:30 }}</p>
+            {% endif %}
+            <a href="{{ article.get_absolute_url }}" class="mt-4 inline-block text-blue-600 hover:underline">Read more →</a>
+        </div>
+    </article>
+    {% empty %}
+    <p class="col-span-3 text-center text-gray-500">No articles found in this category.</p>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if articles.has_other_pages %}
+<nav class="mt-8 flex justify-center">
+    <div class="flex space-x-2">
+        {% if articles.has_previous %}
+        <a href="?page={{ articles.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg">Previous</a>
+        {% endif %}
+        <span class="px-4 py-2 bg-white rounded-lg shadow-md">Page {{ articles.number }} of {{ articles.paginator.num_pages }}</span>
+        {% if articles.has_next %}
+        <a href="?page={{ articles.next_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg">Next</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+{% endblock %}
+

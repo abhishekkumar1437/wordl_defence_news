@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+[
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": "{{ article.title|escapejs }}",
+  "description": "{{ article.summary|escapejs|truncatewords:50 }}",
+  "image": {% if article.image_url %}"{{ article.image_url }}"{% else %}"{{ request.scheme }}://{{ request.get_host }}/static/logo.svg"{% endif %},
+  "datePublished": "{{ article.published_at|date:'c' }}",
+  "dateModified": "{{ article.updated_at|date:'c' }}",
+  "author": {
+    "@type": "Organization",
+    "name": "{{ article.source.name|escapejs }}",
+    "url": "{{ article.source.url|default:'' }}"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "World Defence News",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/static/logo.svg",
+      "width": 200,
+      "height": 60
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "{{ request.build_absolute_uri }}"
+  },
+  "articleSection": "{{ article.category.name|default:'Defence News'|escapejs }}",
+  "keywords": "{{ article.category.name|default:'defence, military, defense'|escapejs }}{% if article.summary %}, {{ article.summary|truncatewords:10|escapejs }}{% endif %}",
+  "wordCount": {{ article.full_text|wordcount|default:article.summary|wordcount|default:0 }},
+  "inLanguage": "en-US",
+  "url": "{{ request.build_absolute_uri }}"
+},
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'homepage' %}"
+    }{% if article.category %},
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "{{ article.category.name|escapejs }}",
+      "item": "{{ request.scheme }}://{{ request.get_host }}{{ article.category.get_absolute_url }}"
+    }{% endif %},
+    {
+      "@type": "ListItem",
+      "position": {% if article.category %}3{% else %}2{% endif %},
+      "name": "{{ article.title|escapejs }}",
+      "item": "{{ request.build_absolute_uri }}"
+    }
+  ]
+}
+]
+</script>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="bg-gray-100 py-3" aria-label="Breadcrumb">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ol class="flex items-center space-x-2 text-sm" itemscope itemtype="https://schema.org/BreadcrumbList">
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <a href="{% url 'homepage' %}" class="text-blue-600 hover:underline" itemprop="item">
+                    <span itemprop="name">Home</span>
+                </a>
+                <meta itemprop="position" content="1" />
+            </li>
+            {% if article.category %}
+            <li><span class="text-gray-500">/</span></li>
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline" itemprop="item">
+                    <span itemprop="name">{{ article.category.name }}</span>
+                </a>
+                <meta itemprop="position" content="2" />
+            </li>
+            {% endif %}
+            <li><span class="text-gray-500">/</span></li>
+            <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" class="text-gray-700">
+                <span itemprop="name">{{ article.title|truncatewords:10 }}</span>
+                <meta itemprop="position" content="{% if article.category %}3{% else %}2{% endif %}" />
+            </li>
+        </ol>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<article class="max-w-4xl mx-auto" itemscope itemtype="https://schema.org/NewsArticle">
+    <!-- Article Header -->
+    <header class="mb-8">
+        <div class="flex items-center text-sm text-gray-500 mb-4">
+            {% if article.category %}
+            <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline" itemprop="articleSection">{{ article.category.name }}</a>
+            <span class="mx-2">•</span>
+            {% endif %}
+            <span>{{ article.source.name }}</span>
+            <span class="mx-2">•</span>
+            <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"F d, Y" }}</time>
+        </div>
+        <h1 class="text-4xl font-bold mb-4" itemprop="headline">{{ article.title }}</h1>
+        {% if article.summary %}
+        <p class="text-xl text-gray-600" itemprop="description">{{ article.summary }}</p>
+        {% endif %}
+    </header>
+
+    <!-- Article Image -->
+    {% if article.image_url %}
+    <div class="mb-8">
+        <img src="{{ article.image_url }}" 
+             alt="{{ article.title }}" 
+             class="w-full rounded-lg shadow-lg"
+             loading="lazy"
+             width="1200"
+             height="630"
+             itemprop="image">
+    </div>
+    {% endif %}
+
+    <!-- Article Content -->
+    <div class="prose prose-lg max-w-none mb-8" itemprop="articleBody">
+        {% if article.full_text %}
+        <div class="whitespace-pre-wrap">{{ article.full_text }}</div>
+        {% elif article.summary %}
+        <p>{{ article.summary }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Source Link -->
+    <div class="border-t pt-6 mb-8">
+        <a href="{{ article.source_url }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
+            Read original article on {{ article.source.name }} →
+        </a>
+    </div>
+
+    <!-- Related Articles -->
+    {% if related_articles %}
+    <div class="border-t pt-8">
+        <h2 class="text-2xl font-bold mb-6">Related Articles</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for related in related_articles %}
+            <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                {% if related.image_url %}
+                <img src="{{ related.image_url }}" 
+                     alt="{{ related.title }}" 
+                     class="w-full h-40 object-cover"
+                     loading="lazy"
+                     width="400"
+                     height="250">
+                {% endif %}
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold mb-2">
+                        <a href="{{ related.get_absolute_url }}" class="hover:text-blue-600">{{ related.title }}</a>
+                    </h3>
+                    <div class="text-sm text-gray-500">
+                        <time datetime="{{ related.published_at|date:'c' }}">{{ related.published_at|date:"M d, Y" }}</time>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</article>
+{% endblock %}
+

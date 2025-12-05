@@ -1,0 +1,284 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Site Analytics{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    .analytics-container {
+        padding: 20px;
+    }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .stat-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #417690;
+    }
+    .stat-value {
+        font-size: 2em;
+        font-weight: bold;
+        color: #417690;
+    }
+    .stat-label {
+        color: #666;
+        margin-top: 5px;
+    }
+    .filters {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .filters form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+    .filters label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    .filters select,
+    .filters input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    .filters button {
+        padding: 10px 20px;
+        background: #417690;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .filters button:hover {
+        background: #205067;
+    }
+    .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .table-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    th {
+        background: #f8f9fa;
+        font-weight: bold;
+    }
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-container">
+    <h1>Site Analytics</h1>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_visits|default:0 }}</div>
+            <div class="stat-label">Total Visits</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ unique_visitors|default:0 }}</div>
+            <div class="stat-label">Unique Visitors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">
+                {% if daily_visits %}
+                    {{ daily_visits|length }}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
+            <div class="stat-label">Days Tracked</div>
+        </div>
+    </div>
+    
+    <!-- Filters -->
+    <div class="filters">
+        <form method="get" action="{% url 'admin:news_sitevisit_analytics' %}">
+            <div>
+                <label for="date_from">From Date:</label>
+                <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+            </div>
+            <div>
+                <label for="date_to">To Date:</label>
+                <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+            </div>
+            <div>
+                <label for="region">Region:</label>
+                <select id="region" name="region">
+                    <option value="">All Regions</option>
+                    {% for region in regions %}
+                    <option value="{{ region }}" {% if current_region == region %}selected{% endif %}>
+                        {{ region|default:"Unknown" }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="country">Country:</label>
+                <select id="country" name="country">
+                    <option value="">All Countries</option>
+                    {% for country in countries %}
+                    <option value="{{ country }}" {% if current_country == country %}selected{% endif %}>
+                        {{ country|default:"Unknown" }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <button type="submit">Apply Filters</button>
+                <a href="{% url 'admin:news_sitevisit_analytics' %}" style="margin-left: 10px; color: #417690;">Reset</a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Daily Visits Chart -->
+    <div class="chart-container">
+        <h2>Daily Visits</h2>
+        {% if daily_visits %}
+        <canvas id="dailyVisitsChart" width="400" height="100"></canvas>
+        {% else %}
+        <div class="no-data">No visit data available for the selected period.</div>
+        {% endif %}
+    </div>
+    
+    <!-- Region Statistics -->
+    <div class="table-container">
+        <h2>Top Regions</h2>
+        {% if region_stats %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Region</th>
+                    <th>Visits</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in region_stats %}
+                <tr>
+                    <td>{{ stat.region|default:"Unknown" }}</td>
+                    <td>{{ stat.count }}</td>
+                    <td>
+                        {% if total_visits > 0 %}
+                            {% widthratio stat.count total_visits 100 as percentage %}
+                            {{ percentage|floatformat:1 }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">No region data available.</div>
+        {% endif %}
+    </div>
+    
+    <!-- Country Statistics -->
+    <div class="table-container" style="margin-top: 20px;">
+        <h2>Top Countries</h2>
+        {% if country_stats %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Country</th>
+                    <th>Visits</th>
+                    <th>Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in country_stats %}
+                <tr>
+                    <td>{{ stat.country|default:"Unknown" }}</td>
+                    <td>{{ stat.count }}</td>
+                    <td>
+                        {% if total_visits > 0 %}
+                            {% widthratio stat.count total_visits 100 as percentage %}
+                            {{ percentage|floatformat:1 }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">No country data available.</div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Daily Visits Chart
+    {% if daily_visits %}
+    const ctx = document.getElementById('dailyVisitsChart').getContext('2d');
+    const dailyData = {{ daily_visits|safe }};
+    
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dailyData.map(d => d.day),
+            datasets: [{
+                label: 'Daily Visits',
+                data: dailyData.map(d => d.count),
+                borderColor: '#417690',
+                backgroundColor: 'rgba(65, 118, 144, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}
+

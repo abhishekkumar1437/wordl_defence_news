@@ -1,0 +1,23 @@
+<svg width="180" height="50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Shield Icon -->
+  <path d="M 12 8 L 12 18 Q 12 24 17 27 L 28 30 Q 32 31 36 30 L 47 27 Q 52 24 52 18 L 52 8 Q 52 5 49 5 L 15 5 Q 12 5 12 8 Z" 
+        fill="url(#shieldGrad)" 
+        stroke="#1e3a8a" 
+        stroke-width="1.5"/>
+  
+  <!-- Globe inside shield -->
+  <circle cx="32" cy="18" r="7" fill="none" stroke="#ffffff" stroke-width="1.2"/>
+  <path d="M 25 18 Q 32 15 39 18 Q 32 21 25 18" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M 32 11 Q 30 18 32 25 Q 34 18 32 11" fill="none" stroke="#ffffff" stroke-width="1"/>
+  
+  <!-- Text -->
+  <text x="60" y="20" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#1e40af">World Defence News</text>
+  <text x="60" y="35" font-family="Arial, sans-serif" font-size="9" fill="#64748b">Global Military Intelligence</text>
+</svg>
